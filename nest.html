@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Home Alarm Hub – Google code</title>
+<style>
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: #0f172a; color: #e2e8f0;
+         min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+  .card { max-width: 420px; width: 100%; background: #1e293b; border-radius: 20px; padding: 28px 22px; text-align: center; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: #94a3b8; line-height: 1.5; margin: 0 0 18px; }
+  .code { background: #0f172a; border-radius: 12px; padding: 14px; font: 14px ui-monospace, monospace;
+          word-break: break-all; color: #f8fafc; margin-bottom: 16px; user-select: all; -webkit-user-select: all; }
+  button { width: 100%; border: 0; border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 700;
+           background: #22c55e; color: #fff; }
+  .err { color: #fca5a5; }
+</style>
+</head>
+<body>
+<div class="card" id="box"></div>
+<script>
+  // The code stays on this phone: this page only shows it. Nothing is sent anywhere.
+  var q = new URLSearchParams(location.search);
+  var code = q.get("code"), box = document.getElementById("box");
+  if (code) {
+    box.innerHTML = '<h1>Almost done</h1><p>Copy this code, go back to the alarm app and paste it in the Google Nest card.</p>' +
+      '<div class="code" id="c"></div><button id="b">Copy code</button>' +
+      '<p style="margin:16px 0 0;font-size:14px">The code works once and expires in a few minutes.</p>';
+    document.getElementById("c").textContent = code;
+    document.getElementById("b").onclick = function () {
+      var b = this;
+      navigator.clipboard.writeText(code).then(function () { b.textContent = "Copied ✓  Now go back to the alarm app"; },
+        function () { b.textContent = "Press and hold the code above to copy it"; });
+    };
+    history.replaceState(null, "", location.pathname);
+  } else {
+    box.innerHTML = '<h1>No code here</h1><p class="err">' +
+      (q.get("error") ? "Google said: " + q.get("error").replace(/[<>&]/g, "") : "Start again from Settings → Google Nest in the alarm app.") + '</p>';
+  }
+</script>
+</body>
+</html>
